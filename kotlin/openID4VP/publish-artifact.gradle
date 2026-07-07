@@ -204,7 +204,9 @@ publishing {
         }
     }
 signing {
-    useGpgCmd()
-    sign publishing.publications.aar
-    sign publishing.publications.jarRelease
+    // Signing disabled for local mavenLocal publish: no GPG key is needed and
+    // mavenLocal does not require .asc signatures. Removing the `sign ...` lines
+    // also drops the .asc entries from the publication artifacts (which otherwise
+    // fail as "artifact file does not exist" when signing is skipped).
+    // Original: useGpgCmd(); sign publishing.publications.aar; sign publishing.publications.jarRelease
 }

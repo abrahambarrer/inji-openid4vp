@@ -202,21 +202,24 @@ tasks.register("generatePom") {
     dependsOn("generatePomFileForAarPublication", "generatePomFileForJarReleasePublication")
 }
 
-afterEvaluate {
-    val signTasks = listOf("signJarReleasePublication", "signAarPublication")
-    val publishTasks = listOf(
-        "publishAarPublicationToLocalMavenWithChecksumsRepository",
-        "publishJarReleasePublicationToLocalMavenWithChecksumsRepository",
-        "publishAarPublicationToMavenLocal",
-        "publishJarReleasePublicationToMavenLocal",
-        "publishAarPublicationToInji-openid4vpRepository",
-        "publishJarReleasePublicationToInji-openid4vpRepository"
-    )
-
-    publishTasks.forEach { publishName ->
-        tasks.findByName(publishName)?.dependsOn(signTasks[0], signTasks[1])
-    }
-}
+// Signing disabled for local mavenLocal publish: the original afterEvaluate below wired every
+// publish task to dependsOn("signAarPublication","signJarReleasePublication"). Those sign tasks
+// no longer exist (the signing {} block in publish-artifact.gradle was emptied), so referencing
+// them here fails with "Task with path 'signAarPublication' not found". Removed for the local build.
+// afterEvaluate {
+//     val signTasks = listOf("signJarReleasePublication", "signAarPublication")
+//     val publishTasks = listOf(
+//         "publishAarPublicationToLocalMavenWithChecksumsRepository",
+//         "publishJarReleasePublicationToLocalMavenWithChecksumsRepository",
+//         "publishAarPublicationToMavenLocal",
+//         "publishJarReleasePublicationToMavenLocal",
+//         "publishAarPublicationToInji-openid4vpRepository",
+//         "publishJarReleasePublicationToInji-openid4vpRepository"
+//     )
+//     publishTasks.forEach { publishName ->
+//         tasks.findByName(publishName)?.dependsOn(signTasks[0], signTasks[1])
+//     }
+// }
 
 apply(from = "publish-artifact.gradle")
 var buildDir = project.layout.buildDirectory.get()
