@@ -23,7 +23,15 @@ internal class UnsignedLdpVPTokenBuilder(
     private val signatureSuite: String
 ) : UnsignedVPTokenBuilder {
     override fun build(credentialInputDescriptorMappings: List<CredentialInputDescriptorMapping>): Pair<VPTokenSigningPayload?, UnsignedVPToken> {
-        val context = mutableListOf("https://www.w3.org/2018/credentials/v1")
+        // PATCHED (CCC-Wallet fork): standard W3C VP-envelope @context, using VCDM **v2**.
+        // The embedded VC is VCDM v2; the VP envelope MUST also be v2 so the verifier's strict
+        // JSON-LD processor doesn't hit "protected term redefinition". In v2, the `verifiableCredential`
+        // term carries `@context: null`, which RESETS the context for the nested VC — so the VC's own
+        // contexts don't layer on top of the VP envelope. With v1 (no reset) the v1+v2 protected terms
+        // (e.g. VerifiableCredential) collide on the verifier (the wallet doesn't notice because its
+        // ProtectedStrippingLoader drops @protected before canonicalizing). credentials/v2 is fetched
+        // directly (no redirect); the proof-suite context below is seeded in URDNA2015's localCache.
+        val context = mutableListOf("https://www.w3.org/ns/credentials/v2")
 
         if (signatureSuite == Ed25519Signature2020.value) {
             context.add("https://w3id.org/security/suites/ed25519-2020/v1")
